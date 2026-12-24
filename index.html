@@ -1,4 +1,4 @@
-<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>3 Рекрутация</title><script src="https://miro.com/app/static/sdk/v2/miro.js"></script><script src="store.js"></script><script src="canvas.js"></script></head><body><script>
+<!DOCTYPE html><html lang="ru"><head><meta charset="utf-8"><title>3 Рекрутация</title><script src="https://miro.com/app/static/sdk/v2/miro.js"></script><script src="store.js?v=3"></script><script src="canvas.js?v=3"></script></head><body><script>
 (async()=>{const store=await makeStore(miro),cv=await makeCanvas(miro,store),url=new URL('app.html',location.href).href;
 const show=async id=>{if(await miro.board.ui.canOpenModal())await miro.board.ui.openModal({url,width:980,height:760,data:{id:id||''}})};
 miro.board.ui.on('icon:click',async()=>{const n=await cv.place();if(n)await miro.board.viewport.zoomTo(Object.values(await cv.lanes()));else await show()});

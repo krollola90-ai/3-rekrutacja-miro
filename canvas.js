@@ -16,9 +16,12 @@ async function makeCanvas(miro,store){
  // рисует кто-то один: остальные ждут очереди, иначе на холсте появятся дубли
  const tab=Math.random().toString(36).slice(2),nap=t=>new Promise(r=>setTimeout(r,t));
  async function turn(){const l=await S.get('lock');if(l&&l.w!==tab&&Math.abs(Date.now()-l.t)<30000)return false;await S.set('lock',{w:tab,t:Date.now()});await nap(300);return(await S.get('lock'))?.w===tab}
- async function sync(){const L=await lanes();if(!L)return;if(!await turn()){soon(500+Math.random()*700);return}quiet=Infinity;try{
+ // задели одну колонку: возвращаем в ряд к остальным. Сдвинули все пять вместе: остаются на новом месте
+ async function even(L){const mid=a=>a.sort((p,q)=>p-q)[2],S5=COLS.map(q=>L[q[0]]),left=mid(S5.map((s,i)=>s.x-s.width/2-i*(W+GAP))),top=mid(S5.map(s=>s.y-s.height/2));
+  for(const[i,s]of S5.entries()){const x=left+i*(W+GAP)+W/2,y=top+s.height/2;if(s.shape==='rectangle'&&Math.abs(s.x-x)<2&&Math.abs(s.y-y)<2&&Math.abs(s.width-W)<2)continue;Object.assign(s,{shape:'rectangle',width:W,x,y});await s.sync()}}
+ async function sync(){const L=await lanes();if(!L)return;if(!await turn()){soon(500+Math.random()*700);return}quiet=Infinity;try{await even(L);
   const have=new Map((await miro.board.get({type:'app_card'})).map(i=>[i.id,i]));items=new Map;
-  for(const[k]of COLS){const s=L[k];if(s.shape==='round_rectangle'){s.shape='rectangle';await s.sync()}let y=s.y-s.height/2+TOP;const top=s.y-s.height/2;
+  for(const[k]of COLS){const s=L[k];let y=s.y-s.height/2+TOP;const top=s.y-s.height/2;
    for(const[id,c]of kids('').filter(([,c])=>(c.col||'now')===k)){const l=look(id,c);let iid=await S.get('a-'+id),it=have.get(iid);
     if(!it){it=await miro.board.createAppCard({title:l.title,description:l.description,fields:l.fields,style:{cardTheme:l.theme},x:s.x,y:y+60,width:CW,status:'connected'});
      await S.set('a-'+id,it.id)}
@@ -32,8 +35,7 @@ async function makeCanvas(miro,store){
  async function drop(id){const i=await S.get('a-'+id);if(!i||data.has(id)&&!data.get(id).parent)return;try{const it=(await miro.board.get({id:i}))[0];if(it)await miro.board.remove(it)}catch{}await S.remove('a-'+id)}
  const soon=(t=400)=>{clearTimeout(timer);timer=setTimeout(()=>lock(sync),t)};
  // человек перетащил карточку мышкой: узнаем колонку и место в ней
- async function moved(ev){if(Date.now()<quiet)return;const ids=new Set((await miro.board.getSelection()).map(i=>i.id)),hit=ev.items.filter(i=>i.type==='app_card'&&ids.has(i.id));if(!hit.length)return;
-  const L=await lanes();if(!L)return;if(!items.size)for(const[id]of kids('')){const a=await S.get('a-'+id);if(a)items.set(a,id)}
+ async function moved(ev){if(Date.now()<quiet)return;const ids=new Set((await miro.board.getSelection()).map(i=>i.id)),hit=ev.items.filter(i=>i.type==='app_card'&&ids.has(i.id));const L=await lanes();if(!L)return;if(Object.values(L).some(s=>ids.has(s.id)))soon();if(!hit.length)return;if(!items.size)for(const[id]of kids('')){const a=await S.get('a-'+id);if(a)items.set(a,id)}
   const all=new Map((await miro.board.get({type:'app_card'})).map(i=>[i.id,i]));let any=false;
   for(const h of hit){const id=items.get(h.id),c=data.get(id),it=all.get(h.id);if(!c||!it||it.parentId)continue;any=true;const k=COLS.map(q=>q[0]).find(q=>Math.abs(it.x-L[q].x)<=(W+GAP)/2&&Math.abs(it.y-L[q].y)<=L[q].height/2+200);if(!k)continue;
    const o=kids('').filter(([i,q])=>i!==id&&(q.col||'now')===k),yOf=i=>{for(const[a,b]of items)if(b===i)return all.get(a)?.y??0;return 0},n=o.findIndex(([i])=>yOf(i)>it.y),at=n<0?o.length:n,v=j=>o[j][1].order||0;
