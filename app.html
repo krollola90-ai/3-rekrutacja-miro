@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="ru" data-theme="light"><head><meta charset="utf-8">
+<title>3 Рекрутация</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Golos+Text:wght@400;500;600;700&display=swap">
+<script src="https://miro.com/app/static/sdk/v2/miro.js"></script><script src="store.js"></script>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#0f4c5c,#0a2c36);--on:#fff;--soft:light-dark(#c9e2e8,#a9c8d0);--card:light-dark(#fff,#163f4b);--ink:light-dark(#12252b,#eef6f8);--mut:light-dark(#4f666d,#a9c4cb);--line:light-dark(#dbe4e6,#2b5663);--acc:#ffc233;--acci:#2b2000;--lane:light-dark(#0b3d4b,#0d3641);--link:light-dark(#0b6178,#8fdcf0);--bad:light-dark(#b3261e,#ffb4ab)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Golos Text",system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+button,input,textarea,select{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+header{display:flex;flex-wrap:wrap;gap:12px 16px;align-items:center;padding:16px 20px;color:var(--on)}
+h1{font-size:27px;line-height:1.1;margin:0;font-weight:700}h1 button{all:unset;cursor:pointer}h1 button:focus-visible{outline:3px solid var(--acc)}
+#find{flex:1 1 200px;max-width:360px;height:44px;border:0;border-radius:10px;padding:0 14px;background:var(--lane);color:var(--on)}#find::placeholder{color:var(--soft)}
+#who{height:44px;border:0;border-radius:10px;background:var(--lane);color:var(--on);padding:0 10px}
+#state{color:var(--soft);font-size:14px;margin-left:auto}
+#board{display:flex;gap:14px;padding:4px 20px 28px;overflow-x:auto;scroll-snap-type:x proximity;align-items:flex-start}
+.lane{flex:1 0 212px;background:var(--lane);border-radius:14px;padding:12px;scroll-snap-align:center}
+.lane.over{outline:3px solid var(--acc)}
+.lane h2{color:var(--on);font-size:18px;margin:2px 4px 10px;display:flex;justify-content:space-between}.lane h2 span{color:var(--soft);font-weight:400}
+.cards{display:grid;gap:9px;min-height:12px}
+.card{background:var(--card);border-radius:11px;padding:12px 13px;display:grid;gap:6px;cursor:pointer;text-align:left;border:0;width:100%}
+.card b{font-weight:600;line-height:1.3;overflow-wrap:anywhere}.card small,.meta{color:var(--mut);font-size:14px}
+.card.drag{opacity:.4}.lane.done .card b,.row.done .t{text-decoration:line-through;color:var(--mut)}
+.add{display:flex;gap:8px;margin-top:10px}.add input{flex:1;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);padding:0 12px}
+.lane .add input{border:0;background:transparent;color:var(--on)}.lane .add input::placeholder{color:var(--soft)}.lane .add input:focus{background:var(--card);color:var(--ink)}
+.go{height:44px;border:0;border-radius:10px;background:var(--acc);color:var(--acci);font-weight:600;padding:0 18px}
+#page{background:var(--card);min-height:calc(100vh - 76px);border-radius:22px 22px 0 0;padding:22px 20px 60px}
+#page>div{max-width:860px;margin:auto}
+#path{display:flex;flex-wrap:wrap;gap:2px 6px;align-items:center;color:var(--mut)}#path button{border:0;background:none;color:var(--link);padding:9px 4px;text-align:left}
+#title{width:100%;border:0;background:none;font-size:32px;line-height:1.15;font-weight:700;padding:4px 0;resize:none;overflow:hidden;display:block;field-sizing:content}
+.seg{display:flex;flex-wrap:wrap;gap:7px;margin:12px 0}.seg button{min-height:44px;border-radius:10px;border:1px solid var(--line);background:none;padding:0 14px}.seg button[aria-pressed=true]{background:var(--acc);border-color:var(--acc);color:var(--acci);font-weight:600}
+#page h3{font-size:19px;margin:26px 0 8px}
+#note{width:100%;min-height:110px;border:1px solid var(--line);border-radius:12px;background:none;padding:12px 14px;resize:vertical;field-sizing:content}
+.row{display:flex;gap:4px;align-items:center;border-bottom:1px solid var(--line);min-height:50px}
+.row .t{flex:1;border:0;background:none;text-align:left;padding:11px 4px;overflow-wrap:anywhere;font-weight:500}
+.ic{width:44px;height:44px;flex:none;border:0;background:none;font-size:19px;color:var(--mut);border-radius:9px}.ic:hover{background:var(--line)}
+.row input[type=checkbox]{width:22px;height:22px;flex:none;margin:0 6px;accent-color:light-dark(#0f4c5c,#ffc233)}
+.row .meta{flex:none;margin-right:4px}.kids{margin-left:26px;border-left:2px solid var(--line);padding-left:8px}
+.foot{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:34px;color:var(--bad)}.foot button{min-height:44px;border:1px solid currentColor;border-radius:10px;background:none;color:var(--bad);padding:0 14px}
+#found{max-width:860px;margin:0 auto;padding:0 20px 40px;display:grid;gap:9px}#found p,#empty{color:var(--on);padding:0 20px}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:#12252b;color:#fff;border-radius:12px;padding:8px 10px 8px 16px;display:flex;gap:12px;align-items:center;max-width:92vw;box-shadow:0 4px 18px #0006}#toast button{border:0;background:var(--acc);color:var(--acci);border-radius:8px;min-height:40px;padding:0 14px;font-weight:600}
+@media(max-width:600px){header{padding:14px 16px}#board{padding-inline:16px}.lane{flex-basis:84vw}#title{font-size:27px}.kids{margin-left:12px;padding-left:4px}#state{margin:0}}
+</style></head><body>
+<header><h1><button id="home">3 Рекрутация</button></h1><input id="find" type="search" placeholder="Найти карточку" aria-label="Найти карточку"><select id="who" aria-label="Чьи карточки показать"></select><span id="state" role="status">Загружаю…</span></header>
+<p id="empty" hidden></p>
+<main id="board"></main><section id="found" hidden></section>
+<section id="page" hidden><div>
+<nav id="path" aria-label="Где я"></nav>
+<textarea id="title" rows="1" aria-label="Название"></textarea>
+<div class="seg" id="cols"></div>
+<div class="seg" id="ppl"></div>
+<h3>Заметка</h3><textarea id="note" placeholder="Что знаем, что вышло, что решили"></textarea>
+<h3>Ветки внутри</h3><div id="kids"></div>
+<form class="add" id="addkid"><input id="newkid" placeholder="Новая ветка" aria-label="Новая ветка" autocomplete="off"><button class="go">Добавить</button></form>
+<div class="foot"><button id="del">Удалить карточку</button><span id="sure" hidden></span><button id="yes" hidden>Да, удалить</button></div>
+</div></section>
+<div id="toast" role="status" hidden><span></span><button hidden>Вернуть</button></div>
+<script>
+{
+const COLS=[['now','Делаем сейчас'],['learn','Узнаем'],['wait','Ждем ответа'],['later','Потом'],['done','Готово']],PPL=['Марк','Никита','Даня','Все'];
+const $=i=>document.getElementById(i),el=(t,p={},...k)=>{const e=Object.assign(document.createElement(t),p);e.append(...k);return e};
+let C=new Map,db=null,ready=false,cur='',open=new Set,adding='',busy=new Map,timers={},undo=null,tt;
+const kids=p=>[...C.values()].filter(c=>(c.parent||'')===p).sort((a,b)=>(a.order||0)-(b.order||0)||(a.id<b.id?-1:1));
+const count=id=>{const k=kids(id);return k.length?k.filter(c=>c.col==='done').length+' из '+k.length:''};
+const under=(id,s=new Set)=>{for(const c of kids(id))if(!s.has(c.id)){s.add(c.id);under(c.id,s)}return s};
+const path=id=>{const r=[],s=new Set;let c=C.get(id);while(c&&!s.has(c.id)){s.add(c.id);r.unshift(c);c=C.get(c.parent)}return r};
+const say=(m,u)=>{const t=$('toast');t.hidden=false;t.firstChild.textContent=m;t.lastChild.hidden=!u;undo=u||null;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,u?9000:5000)};
+const status=()=>{$('state').textContent=busy.size?'Сохраняю…':ready?'Сохранено':'Загружаю…'};
+// по одному документу за раз: новые правки ждут, пока уйдет прошлая
+async function save(id){const q=busy.get(id);if(q){q.again=true;return}const j={again:true};busy.set(id,j);status();let bad=false;
+ while(j.again){j.again=false;const c=C.get(id);try{const d=db.doc('cards/'+id);if(c){const{id:_,...x}=c;await d.set(x)}else await d.delete()}catch(e){bad=true;console.error(e)}}
+ busy.delete(id);status();if(bad){$('state').textContent='Не сохранилось';say('Не сохранилось. Проверь интернет и попробуй еще раз')}}
+const put=(id,x)=>{if(!ready)return;C.set(id,{...C.get(id),...x,id});save(id);draw()};
+const make=(title,parent,col,top)=>{title=title.trim();if(!title||!ready)return;const o=kids(parent).map(c=>c.order||0),id='c-'+Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+ put(id,{title,parent,col,note:'',who:'',order:top?Math.min(0,...o)-1:Math.max(0,...o)+1});return id};
+const go=id=>{flush();if(id)location.hash=id;else{history.pushState(null,'',location.pathname+location.search);route()}};
+function route(){const h=location.hash.slice(1),n=C.has(h)?h:'';if(n!==cur){flush();cur=n;adding='';$('sure').hidden=$('yes').hidden=true;$('newkid').value='';if(n){$('find').value='';scrollTo(0,0)}fill(true)}draw()}
+const later=(k,f)=>{clearTimeout(timers[k]?.t);timers[k]={f,t:setTimeout(()=>{delete timers[k];f()},600)}};
+function flush(){for(const k in timers){clearTimeout(timers[k].t);const f=timers[k].f;delete timers[k];f()}}
+function grow(){const t=$('title');if(!CSS.supports('field-sizing','content')){t.style.height='auto';t.style.height=t.scrollHeight+'px'}}
+function fill(force){const c=C.get(cur);if(!c)return;for(const[i,k]of[['title','title'],['note','note']])if(force||(document.activeElement!==$(i)&&!timers[i]))if($(i).value!==(c[k]||''))$(i).value=c[k]||'';grow()}
+function face(c,where){const b=el('button',{className:'card',draggable:!where});b.dataset.id=c.id;b.append(el('b',{textContent:c.title}));
+ const n=count(c.id),m=where||[c.who,n&&'внутри '+n,c.note&&'есть заметка'].filter(Boolean).join(' · ');if(m)b.append(el('small',{textContent:m}));b.onclick=()=>go(c.id);return b}
+function lanes(){const w=$('who').value,all=kids('');for(const[k]of COLS){const L=$('lane-'+k),list=all.filter(c=>(c.col||'now')===k&&(!w||c.who===w||c.who==='Все'));L.querySelector('h2 span').textContent=list.length||'';L.querySelector('.cards').replaceChildren(...list.map(c=>face(c)))}}
+function row(c,seen){const has=kids(c.id).length,r=el('div',{className:'row'+(c.col==='done'?' done':'')}),box=el('div',{},r),op=open.has(c.id);
+ const x=el('button',{className:'ic',textContent:op?'▾':'▸',ariaLabel:(op?'Свернуть: ':'Раскрыть: ')+c.title});x.style.visibility=has?'':'hidden';x.onclick=()=>{op?open.delete(c.id):open.add(c.id);draw()};
+ const ch=el('input',{type:'checkbox',checked:c.col==='done',ariaLabel:'Готово: '+c.title});ch.onchange=()=>put(c.id,{col:ch.checked?'done':'now'});
+ const t=el('button',{className:'t',textContent:c.title});t.onclick=()=>go(c.id);
+ const st=c.col==='now'||c.col==='done'?'':COLS.find(q=>q[0]===c.col)?.[1],m=[st,c.who,count(c.id)].filter(Boolean).join(' · ');
+ const p=el('button',{className:'ic',textContent:'+',title:'Добавить ветку внутрь',ariaLabel:'Добавить ветку внутрь: '+c.title});p.onclick=()=>{adding=adding===c.id?'':c.id;if(adding)open.add(c.id);draw();$('in-'+c.id)?.focus()};
+ r.append(x,ch,t,...(m?[el('span',{className:'meta',textContent:m})]:[]),p);
+ if((op&&has||adding===c.id)&&!seen.has(c.id)){seen=new Set(seen).add(c.id);const k=el('div',{className:'kids'},...(op?kids(c.id).map(q=>row(q,seen)):[]));
+  if(adding===c.id){const i=el('input',{id:'in-'+c.id,placeholder:'Новая ветка внутри',ariaLabel:'Новая ветка внутри: '+c.title,autocomplete:'off'}),f=el('form',{className:'add'},i,el('button',{className:'go',textContent:'Добавить'}));
+   f.onsubmit=e=>{e.preventDefault();const v=i.value;i.value='';i.blur();if(!make(v,c.id,'now'))adding='';draw();$('in-'+c.id)?.focus()};i.onkeydown=e=>{if(e.key==='Escape'){adding='';i.blur();draw()}};k.append(f)}
+  box.append(k)}return box}
+function draw(){const q=$('find').value.trim().toLowerCase(),c=C.get(cur);$('board').hidden=!!(c||q);$('page').hidden=!c||!!q;$('found').hidden=!q;
+ $('empty').hidden=!ready||C.size>0;if(ready&&!C.size)$('empty').textContent='Пока пусто. Напиши первую карточку внизу любой колонки.';
+ if(q){const r=[...C.values()].filter(c=>(c.title+' '+(c.note||'')).toLowerCase().includes(q)).slice(0,60);$('found').replaceChildren(...(r.length?r.map(c=>face(c,path(c.id).slice(0,-1).map(p=>p.title).join(' › ')||'На доске')):[el('p',{textContent:'Ничего не нашел'})]));return}
+ if(!c){lanes();return}
+ const P=path(cur).slice(0,-1),bt=(t,f)=>{const b=el('button',{textContent:t});b.onclick=f;return b};
+ $('path').replaceChildren(bt('‹ Доска',()=>go('')),...P.flatMap(p=>[el('span',{textContent:'›'}),bt(p.title,()=>go(p.id))]));
+ for(const b of $('cols').children)b.ariaPressed=String((c.col||'now')===b.dataset.k);for(const b of $('ppl').children)b.ariaPressed=String(c.who===b.textContent);
+ fill();const a=document.activeElement;if(!(a?.tagName==='INPUT'&&a.type!=='checkbox'&&$('kids').contains(a)))$('kids').replaceChildren(...kids(cur).map(k=>row(k,new Set([cur]))))}
+for(const[k,n]of COLS){const cs=el('div',{className:'cards'}),i=el('input',{id:'add-'+k,placeholder:'+ Новая карточка',ariaLabel:'Новая карточка: '+n,autocomplete:'off'}),f=el('form',{className:'add'},i),L=el('section',{className:'lane '+k,id:'lane-'+k},el('h2',{},n,el('span')),cs,f);
+ f.onsubmit=e=>{e.preventDefault();if(make(i.value,'',k))i.value=''};
+ L.ondragover=e=>{e.preventDefault();L.classList.add('over')};L.ondragleave=e=>{if(!L.contains(e.relatedTarget))L.classList.remove('over')};
+ L.ondrop=e=>{e.preventDefault();L.classList.remove('over');const id=e.dataTransfer.getData('text/plain');if(!C.has(id))return;const o=[...cs.children].filter(x=>x.dataset.id!==id),n=o.findIndex(x=>{const r=x.getBoundingClientRect();return e.clientY<r.top+r.height/2}),at=n<0?o.length:n,v=j=>C.get(o[j]?.dataset.id)?.order||0;
+  put(id,{col:k,order:!o.length?0:at===0?v(0)-1:at===o.length?v(at-1)+1:(v(at-1)+v(at))/2})};$('board').append(L);
+ const b=el('button',{textContent:n});b.dataset.k=k;b.onclick=()=>put(cur,{col:k});$('cols').append(b)}
+$('board').ondragstart=e=>{e.dataTransfer.setData('text/plain',e.target.dataset.id);e.target.classList.add('drag')};$('board').ondragend=e=>e.target.classList?.remove('drag');
+for(const p of PPL){const b=el('button',{textContent:p});b.onclick=()=>put(cur,{who:C.get(cur).who===p?'':p});$('ppl').append(b)}
+$('who').append(new Option('Все люди',''),...PPL.slice(0,3).map(p=>new Option(p,p)));$('who').onchange=draw;$('find').oninput=draw;$('home').onclick=()=>{$('find').value='';go('')};
+$('title').oninput=()=>{grow();const id=cur;later('title',()=>{const v=$('title').value.replace(/\n/g,' ').trim();if(v&&C.has(id))put(id,{title:v})})};$('title').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();e.target.blur()}};
+$('note').oninput=()=>{const id=cur;later('note',()=>C.has(id)&&put(id,{note:$('note').value}))};$('title').onblur=$('note').onblur=flush;
+$('addkid').onsubmit=e=>{e.preventDefault();if(make($('newkid').value,cur,'now'))$('newkid').value='';$('newkid').focus()};
+$('kids').addEventListener('focusout',()=>setTimeout(draw));
+$('del').onclick=()=>{const n=under(cur).size;$('sure').textContent=n?'Вместе с ней удалятся ветки внутри: '+n:'Точно удалить?';$('sure').hidden=$('yes').hidden=false;$('yes').focus()};
+$('yes').onclick=()=>{flush();const id=cur,up=C.get(id).parent,ids=[id,...under(id)],old=ids.map(i=>C.get(i));for(const i of ids){C.delete(i);save(i)}go(up);say('Карточка удалена',()=>{for(const c of old){C.set(c.id,c);save(c.id)}draw()})};
+$('toast').lastChild.onclick=()=>{const u=undo;$('toast').hidden=true;u?.()};
+addEventListener('hashchange',route);addEventListener('popstate',route);addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>document.hidden&&flush());
+// вставил список с отступами: каждая строка станет карточкой, отступ делает ее веткой
+const paste=(i,parent,col)=>i.onpaste=e=>{const t=e.clipboardData.getData('text/plain');if(!t.trim().includes('\n'))return;e.preventDefault();const up=[[-1,parent()]];for(const l of t.split('\n')){if(!l.trim())continue;const d=l.match(/^\s*/)[0].replace(/\t/g,'    ').length;while(up.at(-1)[0]>=d)up.pop();const id=make(l.replace(/^\s*[-•*]?\s*/,''),up.at(-1)[1],up.length>1?'now':col);if(id)up.push([d,id])}};
+for(const[k]of COLS)paste($('add-'+k),()=>'',k);paste($('newkid'),()=>cur,'now');
+(async()=>{const slow=setTimeout(()=>$('state').textContent='Долго не открывается. Закрой и открой снова',10000);
+ try{const store=await makeStore(miro),d=await miro.board.ui.getModalData();db={doc:p=>({set:x=>store.set(p.slice(6),x),delete:()=>store.del(p.slice(6))})};
+  store.watch({all(m){clearTimeout(slow);const N=new Map;for(const[i,c]of m)if(!busy.has(i))N.set(i,{...c,id:i});for(const i of busy.keys())if(C.has(i))N.set(i,C.get(i));C=N;const first=!ready;ready=true;status();if(first&&d?.id&&C.has(d.id))location.hash=d.id;route()}})}
+ catch(e){clearTimeout(slow);console.error(e);$('state').textContent='Нет доступа к карточкам'}})();
+}
+</script></body></html>

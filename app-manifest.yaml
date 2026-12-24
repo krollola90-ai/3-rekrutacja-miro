@@ -1,0 +1,8 @@
+# В настройках приложения Miro: Edit in Manifest
+appName: 3 Рекрутация
+sdkVersion: SDK_V2
+sdkUri: https://krollola90-ai.github.io/3-rekrutacja-miro/index.html
+scopes:
+  - boards:read
+  - boards:write
+  - identity:read
