@@ -8,7 +8,7 @@ async function makeCanvas(miro,store){
  const lock=f=>run=run.then(f,f).catch(e=>console.error(e));
  async function lanes(){const L=await S.get('layout');if(!L)return null;const r={};for(const[k]of COLS){try{const s=(await miro.board.get({id:L[k]}))[0];if(!s)return null;r[k]=s}catch{return null}}return r}
  async function place(){if(await lanes())return false;const w=COLS.length*(W+GAP)-GAP,v=await miro.board.viewport.get(),p=await miro.board.findEmptySpace({x:v.x+v.width/2,y:v.y+v.height/2,width:w,height:MINH+300,offset:200}),L={};let x=p.x-w/2+W/2;
-  for(const[k,n,c]of COLS){const s=await miro.board.createShape({shape:'round_rectangle',x,y:p.y,width:W,height:MINH,content:'<p><b>'+n+'</b></p>',style:{fillColor:'#f7f7f7',borderColor:c,borderWidth:3,fontSize:28,color:'#1a1a1a',textAlign:'left',textAlignVertical:'top'}});await s.sendToBack?.();L[k]=s.id;x+=W+GAP}
+  for(const[k,n,c]of COLS){const s=await miro.board.createShape({shape:'rectangle',x,y:p.y,width:W,height:MINH,content:'<p><b>'+n+'</b></p>',style:{fillColor:'#f7f7f7',borderColor:c,borderWidth:3,fontSize:28,color:'#1a1a1a',textAlign:'left',textAlignVertical:'top'}});await s.sendToBack?.();L[k]=s.id;x+=W+GAP}
   await S.set('layout',L);return true}
  function look(id,c){const k=kids(id),open=k.filter(([,q])=>q.col!=='done'),f=[];if(c.who)f.push({value:c.who,fillColor:'#fff6b6',textColor:'#1a1a1a'});
   if(k.length)f.push({value:'внутри '+(k.length-open.length)+' из '+k.length,fillColor:'#c6dcff',textColor:'#1a1a1a'});for(const[,q]of open.slice(0,3))f.push({value:q.title.slice(0,60),fillColor:'#f7f7f7',textColor:'#1a1a1a'});
@@ -18,7 +18,7 @@ async function makeCanvas(miro,store){
  async function turn(){const l=await S.get('lock');if(l&&l.w!==tab&&Math.abs(Date.now()-l.t)<30000)return false;await S.set('lock',{w:tab,t:Date.now()});await nap(300);return(await S.get('lock'))?.w===tab}
  async function sync(){const L=await lanes();if(!L)return;if(!await turn()){soon(500+Math.random()*700);return}quiet=Infinity;try{
   const have=new Map((await miro.board.get({type:'app_card'})).map(i=>[i.id,i]));items=new Map;
-  for(const[k]of COLS){const s=L[k];let y=s.y-s.height/2+TOP;const top=s.y-s.height/2;
+  for(const[k]of COLS){const s=L[k];if(s.shape==='round_rectangle'){s.shape='rectangle';await s.sync()}let y=s.y-s.height/2+TOP;const top=s.y-s.height/2;
    for(const[id,c]of kids('').filter(([,c])=>(c.col||'now')===k)){const l=look(id,c);let iid=await S.get('a-'+id),it=have.get(iid);
     if(!it){it=await miro.board.createAppCard({title:l.title,description:l.description,fields:l.fields,style:{cardTheme:l.theme},x:s.x,y:y+60,width:CW,status:'connected'});
      await S.set('a-'+id,it.id)}
